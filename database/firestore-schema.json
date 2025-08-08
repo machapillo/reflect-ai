@@ -1,0 +1,427 @@
+{
+  "collections": {
+    "users": {
+      "description": "ユーザー基本情報とセキュリティ設定",
+      "document_structure": {
+        "user_id": {
+          "type": "string",
+          "description": "Firebase Authentication UID",
+          "example": "abc123def456"
+        },
+        "email": {
+          "type": "string",
+          "description": "ユーザーのメールアドレス",
+          "example": "user@example.com"
+        },
+        "display_name": {
+          "type": "string",
+          "description": "表示名（オプション）",
+          "example": "田中太郎"
+        },
+        "kms_key_id": {
+          "type": "string",
+          "description": "Cloud KMSでのユーザー固有キー暗号化キー(KEK)のID",
+          "example": "projects/reflect-ai/locations/global/keyRings/user-keys/cryptoKeys/user-abc123def456"
+        },
+        "encryption_version": {
+          "type": "number",
+          "description": "暗号化バージョン（キーローテーション対応）",
+          "example": 1
+        },
+        "created_at": {
+          "type": "timestamp",
+          "description": "アカウント作成日時",
+          "example": "2024-01-15T10:30:00Z"
+        },
+        "last_login": {
+          "type": "timestamp",
+          "description": "最終ログイン日時",
+          "example": "2024-01-20T15:45:00Z"
+        },
+        "preferences": {
+          "type": "object",
+          "description": "ユーザー設定",
+          "properties": {
+            "language": {
+              "type": "string",
+              "description": "言語設定",
+              "example": "ja"
+            },
+            "timezone": {
+              "type": "string",
+              "description": "タイムゾーン",
+              "example": "Asia/Tokyo"
+            },
+            "notification_enabled": {
+              "type": "boolean",
+              "description": "通知設定",
+              "example": true
+            },
+            "analysis_frequency": {
+              "type": "string",
+              "description": "AI分析の頻度設定",
+              "enum": ["daily", "weekly", "on_demand"],
+              "example": "weekly"
+            }
+          }
+        },
+        "privacy_settings": {
+          "type": "object",
+          "description": "プライバシー関連設定",
+          "properties": {
+            "data_retention_days": {
+              "type": "number",
+              "description": "データ保持期間（日数）",
+              "example": 365
+            },
+            "auto_delete_enabled": {
+              "type": "boolean",
+              "description": "自動削除機能の有効/無効",
+              "example": true
+            },
+            "analytics_consent": {
+              "type": "boolean",
+              "description": "匿名分析データ提供の同意",
+              "example": false
+            }
+          }
+        }
+      }
+    },
+    "journals": {
+      "description": "暗号化されたジャーナルエントリ",
+      "document_structure": {
+        "journal_id": {
+          "type": "string",
+          "description": "ジャーナルエントリの一意ID",
+          "example": "journal_20240115_103000_abc123"
+        },
+        "user_id": {
+          "type": "string",
+          "description": "所有者のユーザーID",
+          "example": "abc123def456"
+        },
+        "encrypted_content": {
+          "type": "string",
+          "description": "AES-256で暗号化されたジャーナル本文（Base64エンコード）",
+          "example": "U2FsdGVkX1+vupppZksvRf5pq5g5XjFRIipRkwB0K1Y96Qsv2Lm+31cmzaAILwyt..."
+        },
+        "encrypted_dek": {
+          "type": "string",
+          "description": "Cloud KMSで暗号化されたデータ暗号化キー(DEK)",
+          "example": "CiQA4hKSKg4..."
+        },
+        "iv": {
+          "type": "string",
+          "description": "暗号化時の初期化ベクトル（Base64エンコード）",
+          "example": "MTIzNDU2Nzg5MDEyMzQ1Ng=="
+        },
+        "content_hash": {
+          "type": "string",
+          "description": "暗号化前コンテンツのSHA-256ハッシュ（整合性検証用）",
+          "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "metadata": {
+          "type": "object",
+          "description": "暗号化されていないメタデータ",
+          "properties": {
+            "created_at": {
+              "type": "timestamp",
+              "description": "作成日時",
+              "example": "2024-01-15T10:30:00Z"
+            },
+            "updated_at": {
+              "type": "timestamp",
+              "description": "最終更新日時",
+              "example": "2024-01-15T10:35:00Z"
+            },
+            "word_count": {
+              "type": "number",
+              "description": "概算文字数（プライバシーを保護しつつ分析に活用）",
+              "example": 150
+            },
+            "mood_score": {
+              "type": "number",
+              "description": "クライアントサイドで計算された感情スコア（-1.0〜1.0）",
+              "example": 0.3
+            },
+            "tags": {
+              "type": "array",
+              "description": "ユーザーが設定したタグ（暗号化されていない）",
+              "items": {
+                "type": "string"
+              },
+              "example": ["仕事", "ストレス", "成長"]
+            },
+            "device_info": {
+              "type": "object",
+              "description": "作成デバイス情報（セキュリティ監査用）",
+              "properties": {
+                "platform": {
+                  "type": "string",
+                  "example": "iOS"
+                },
+                "app_version": {
+                  "type": "string",
+                  "example": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        "encryption_version": {
+          "type": "number",
+          "description": "使用された暗号化バージョン",
+          "example": 1
+        },
+        "sync_status": {
+          "type": "string",
+          "description": "同期ステータス",
+          "enum": ["synced", "pending", "failed"],
+          "example": "synced"
+        }
+      }
+    },
+    "analysis_cache": {
+      "description": "AI分析結果のキャッシュ（パフォーマンス向上用）",
+      "document_structure": {
+        "cache_id": {
+          "type": "string",
+          "description": "キャッシュエントリの一意ID",
+          "example": "cache_abc123_query_hash_def456"
+        },
+        "user_id": {
+          "type": "string",
+          "description": "対象ユーザーID",
+          "example": "abc123def456"
+        },
+        "query_hash": {
+          "type": "string",
+          "description": "クエリのSHA-256ハッシュ",
+          "example": "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3"
+        },
+        "journal_ids": {
+          "type": "array",
+          "description": "分析対象となったジャーナルIDのリスト",
+          "items": {
+            "type": "string"
+          },
+          "example": ["journal_20240115_103000_abc123", "journal_20240114_203000_abc123"]
+        },
+        "analysis_result": {
+          "type": "object",
+          "description": "AI分析結果（暗号化されていない）",
+          "properties": {
+            "insights": {
+              "type": "array",
+              "description": "発見されたパターンや洞察",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "pattern": {
+                    "type": "string",
+                    "example": "「会議」という言葉が含まれる日に、ストレス関連の表現が多く見られます"
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "description": "信頼度（0.0〜1.0）",
+                    "example": 0.85
+                  },
+                  "frequency": {
+                    "type": "number",
+                    "description": "パターンの出現頻度",
+                    "example": 7
+                  }
+                }
+              }
+            },
+            "suggestions": {
+              "type": "array",
+              "description": "非指示的な提案や質問",
+              "items": {
+                "type": "string"
+              },
+              "example": [
+                "会議に関する感情について、もう少し詳しく振り返ってみませんか？",
+                "このパターンについて、あなた自身はどのように感じますか？"
+              ]
+            },
+            "emotional_trends": {
+              "type": "object",
+              "description": "感情の傾向分析",
+              "properties": {
+                "overall_mood": {
+                  "type": "number",
+                  "description": "全体的な感情スコア",
+                  "example": 0.2
+                },
+                "trend": {
+                  "type": "string",
+                  "enum": ["improving", "stable", "declining"],
+                  "example": "stable"
+                },
+                "key_emotions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "emotion": {
+                        "type": "string",
+                        "example": "不安"
+                      },
+                      "frequency": {
+                        "type": "number",
+                        "example": 5
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "created_at": {
+          "type": "timestamp",
+          "description": "キャッシュ作成日時",
+          "example": "2024-01-15T10:30:00Z"
+        },
+        "expires_at": {
+          "type": "timestamp",
+          "description": "キャッシュ有効期限（24時間後）",
+          "example": "2024-01-16T10:30:00Z"
+        },
+        "access_count": {
+          "type": "number",
+          "description": "アクセス回数",
+          "example": 3
+        }
+      }
+    },
+    "audit_logs": {
+      "description": "セキュリティ監査ログ",
+      "document_structure": {
+        "log_id": {
+          "type": "string",
+          "description": "ログエントリの一意ID",
+          "example": "audit_20240115_103000_abc123"
+        },
+        "user_id": {
+          "type": "string",
+          "description": "対象ユーザーID",
+          "example": "abc123def456"
+        },
+        "action": {
+          "type": "string",
+          "description": "実行されたアクション",
+          "enum": [
+            "journal_create",
+            "journal_read",
+            "journal_update",
+            "journal_delete",
+            "ai_analysis_request",
+            "key_rotation",
+            "login",
+            "logout"
+          ],
+          "example": "ai_analysis_request"
+        },
+        "resource": {
+          "type": "string",
+          "description": "対象リソース",
+          "example": "journal_20240115_103000_abc123"
+        },
+        "timestamp": {
+          "type": "timestamp",
+          "description": "アクション実行日時",
+          "example": "2024-01-15T10:30:00Z"
+        },
+        "source_ip": {
+          "type": "string",
+          "description": "送信元IPアドレス（匿名化済み）",
+          "example": "192.168.1.xxx"
+        },
+        "user_agent": {
+          "type": "string",
+          "description": "ユーザーエージェント（部分的）",
+          "example": "ReflectAI/1.0.0 (iOS)"
+        },
+        "success": {
+          "type": "boolean",
+          "description": "アクション成功/失敗",
+          "example": true
+        },
+        "error_code": {
+          "type": "string",
+          "description": "エラーコード（失敗時のみ）",
+          "example": "DECRYPT_FAILED"
+        },
+        "duration_ms": {
+          "type": "number",
+          "description": "処理時間（ミリ秒）",
+          "example": 1250
+        },
+        "metadata": {
+          "type": "object",
+          "description": "追加のメタデータ",
+          "properties": {
+            "query_type": {
+              "type": "string",
+              "example": "pattern_analysis"
+            },
+            "journal_count": {
+              "type": "number",
+              "example": 15
+            }
+          }
+        }
+      }
+    }
+  },
+  "security_rules": {
+    "description": "Firestore セキュリティルール",
+    "rules": {
+      "users": {
+        "read": "request.auth != null && request.auth.uid == resource.data.user_id",
+        "write": "request.auth != null && request.auth.uid == resource.data.user_id"
+      },
+      "journals": {
+        "read": "request.auth != null && request.auth.uid == resource.data.user_id",
+        "write": "request.auth != null && request.auth.uid == resource.data.user_id"
+      },
+      "analysis_cache": {
+        "read": "request.auth != null && request.auth.uid == resource.data.user_id",
+        "write": "request.auth != null && request.auth.uid == resource.data.user_id"
+      },
+      "audit_logs": {
+        "read": "false",
+        "write": "false"
+      }
+    }
+  },
+  "indexes": {
+    "description": "パフォーマンス最適化のためのインデックス",
+    "composite_indexes": [
+      {
+        "collection": "journals",
+        "fields": [
+          {"field": "user_id", "order": "ascending"},
+          {"field": "metadata.created_at", "order": "descending"}
+        ]
+      },
+      {
+        "collection": "analysis_cache",
+        "fields": [
+          {"field": "user_id", "order": "ascending"},
+          {"field": "expires_at", "order": "ascending"}
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "fields": [
+          {"field": "user_id", "order": "ascending"},
+          {"field": "timestamp", "order": "descending"}
+        ]
+      }
+    ]
+  }
+}
